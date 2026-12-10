@@ -1,123 +1,147 @@
+<div align="center">
+
 # Arabic Game Localizer
 
-**أدوات لتعريب الألعاب التي لا تدعم اللغة العربية أصلًا — تعريب كامل للنصوص والحوارات والقوائم، مع خط عربي وتشكيل واتجاه صحيح من اليمين لليسار، دون المساس باللغات الأصلية.**
+**Full Arabic localization for games that were never built to support Arabic.**
 
-> A toolkit that adds full Arabic (text, subtitles, menus, Arabic glyphs, correct right-to-left shaping) to a game engine that has no Arabic support, without touching the original languages.
+**English** · [العربية](README.ar.md)
+
+</div>
 
 ---
 
-## الفكرة
+## What is this?
 
-كثير من الألعاب لا تدعم العربية: لا يوجد خط عربي، ولا يعرف المحرك تشكيل الحروف (اتصالها ببعض) ولا الكتابة من اليمين لليسار، ولا توجد خانة لغة عربية. هذا المشروع يحل المشكلة كاملة من الخارج، دون تعديل الملفات التنفيذية للعبة:
+Many games ship without Arabic: there is no Arabic font, the text engine cannot join Arabic letters, it cannot write right-to-left, and there is no Arabic entry in the language menu.
 
-1. **استضافة العربية في خانة لغة موجودة** (خانة لغة لا يحتاجها المستخدم العربي)، فتبقى الإنجليزية وكل اللغات الأخرى كما هي تمامًا ويمكن الرجوع لها في أي وقت.
-2. **تحويل النص العربي إلى شكل يفهمه المحرك:** تشكيل الحروف مسبقًا (أشكال أول/وسط/آخر الكلمة)، ثم ترتيبها بصريًا من اليمين لليسار، مع الحفاظ على رموز اللعبة الداخلية (`~tokens~`، المتغيرات، الألوان، الخط العريض) في أماكنها الصحيحة.
-3. **حقن حروف عربية في خط اللعبة:** تُرسم أشكال الحروف من خط ويندوز (Segoe UI) وتُضاف إلى خطوط اللعبة المتجهية، مع **210 حرفًا مزدوجًا** (حرفين في رمز واحد) لتوفير المساحة.
-4. **إعادة الضغط بنفس الحجم بالضبط:** ملفات اللعبة مشفّرة الفهرس، فلا يمكن تغيير أحجام الأجزاء. لذلك يُعاد ضغط كل جزء ليكون **بنفس عدد البايتات الأصلي حرفيًا** (ضغط zopfli + كتل deflate فارغة للحشو).
-5. **ترجمة آلية محلية بجودة عالية:** ترجمة مئات آلاف السطور بنموذج لغوي يعمل على الجهاز (Ollama + aya-expanse 8B) بأسلوب تعريب ألعاب احترافي (فصحى سهلة، موجزة، أسماء الشخصيات معرّبة، العلامات التجارية تبقى بالإنجليزية)، مع قواميس يدوية للقوائم والإعدادات، وفحص آلي يرفض أي ترجمة تُفسد رموز اللعبة.
-6. **مثبّت بسيط للمستخدمين:** يطلب مسار اللعبة فقط، يفحص النسخة، يأخذ نسخة احتياطية، يثبّت ويتحقق، ويمكن الإزالة بضغطة.
+**Arabic Game Localizer** is a toolkit that adds complete Arabic support to such a game **from the outside**: menus, settings, subtitles, dialogue, mission text, item names and notifications. It shows them with proper Arabic letters, correct letter joining and right-to-left order.
 
-## النتيجة (على اللعبة التي طُوّر عليها)
+It does this **without modifying the game's executable** and **without touching the original languages**. English and every other language stay byte-for-byte identical and remain selectable.
 
-| البند | العدد |
+> This repository contains **original tooling only**. It does not include any game files, game text, fonts from any game, or translated game content. To use it you need your own legitimately obtained copy of the game.
+
+---
+
+## The approach
+
+| Problem | Solution |
 |---|---|
-| إجمالي النصوص | 323,916 |
-| مترجم للعربية | **304,533 (≈94%)** |
-| لغات أخرى معدّلة | **0** (الإنجليزية مطابقة للأصل بايت ببايت) |
-| حجم ملف التثبيت | ≈13 ميغابايت |
-
-ما تبقى: نصوص لم تتسع ترجمتها في المساحة الثابتة للملف، ونصوص لم تكن مترجمة أصلًا في خانة اللغة المستضيفة.
-
----
-
-## كيف يعمل (تقنيًا)
-
-```
-النص الإنجليزي ──► ترجمة (قاموس يدوي ← نموذج لغوي محلي ← ترجمة آلية احتياطية)
-                    │  فحص: نفس الرموز ~tokens~، لا تكرار، لا اقتطاع
-                    ▼
-               عربي منطقي ──► تشكيل (arabic_reshaper) ──► ترتيب بصري RTL + إعادة رموز التنسيق
-                    ▼
-            رموز خاصة ثنائية البايت (حرف مفرد / حرف مزدوج) ──► أسطر ملفوفة (~n~)
-                    ▼
-     جداول النصوص: إعادة توزيع داخل نفس السعة ──► ضغط بالحجم الأصلي بالضبط
-     الخط: إزالة حروف اللغة المستضافة + حقن أشكال عربية بنفس حجم الوسم الأصلي
-                    ▼
-              فحص شامل ──► حزمة تثبيت صغيرة (المناطق المعدلة فقط + بصمات SHA-256)
-```
-
-### سلّم التنازل عند امتلاء جدول
-
-لكل جدول نصوص سعة مضغوطة ثابتة. إن لم تتسع الترجمة الكاملة:
-1. تُستخدم **صياغة عربية أقصر** للجمل الأطول أولًا.
-2. ثم **التسمية الإنجليزية القصيرة** (≤24 بايت).
-3. وأخيرًا **مسافة** — لا يُكتب نص فارغ أبدًا (النص الفارغ قد يعطل المحادثات المبرمجة).
-
-### دروس مهمة
-
-- قارئ الملفات يطلب **الحجم المضغوط الأصلي بالضبط**؛ أي تقريب (حتى 16 بايت) يسبب انهيار اللعبة.
-- بعض مفاتيح النصوص **تتكرر بين الجداول**، فالربط بين الإنجليزي والمستضاف يجب أن يكون **لكل جدول على حدة**.
-- النص العربي بهذا الترميز يُضغط أسوأ من الكوري بـ 20–35%، والقيد الحقيقي هو الحجم المضغوط لا عدد البايتات.
-- **يجب تثبيت مجموعة الحروف المزدوجة** (`tm/bigrams_fixed.json`) بين الإصدارات؛ كل تغيير في الخط يحتاج تجربة داخل اللعبة.
-- تبديل اللغة داخل اللعبة قد يتجمد مع طبقات التوافق؛ الحل: إضافة صغيرة (`locale_plugin`) تحوّل لغة ويندوز العربية إلى خانة اللغة المستضيفة.
+| No Arabic language slot | Arabic is hosted in an existing language slot that Arabic-speaking players do not need. All other languages stay untouched. |
+| Engine cannot join Arabic letters | Text is **pre-shaped**: each letter gets its initial, medial, final or isolated form before it reaches the game. |
+| Engine writes left-to-right only | Text is converted to **visual right-to-left order**. In-game formatting codes (variables, colors, bold, line breaks) are kept at their correct positions. |
+| No Arabic glyphs in the font | Arabic letter shapes are generated from a standard Windows font and **injected into the game's vector fonts**. This includes 210 combined two-letter glyphs to save space. |
+| Data files cannot change size | Every compressed block is rebuilt to **exactly its original size**, byte for byte. If a table is full, a careful fallback ladder keeps the text readable. |
+| Hundreds of thousands of lines | Translation uses a **local AI model** (runs on your PC, no paid API) with a game-localization style guide. Hand-made glossaries cover menus and settings. Automatic checks reject any translation that breaks in-game codes. |
+| Language menu does not switch | A tiny plugin maps an Arabic Windows language setting to the Arabic slot. |
+| Sharing with other players | A small installer asks only for the game folder. It verifies the exact game version, backs up first, installs, verifies again, and can uninstall in one click. |
 
 ---
 
-## محتوى المستودع
+## Results so far
 
-| المسار | الوظيفة |
+Measured on the title the toolkit was developed and tested on:
+
+| Item | Result |
 |---|---|
-| `tools/common.py` | الإعدادات (متغيرات البيئة) ومواقع الأرشيفات، واستخراج تيارات zlib |
-| `tools/strtab.py` | قراءة جداول النصوص (السجلات، جدول المفاتيح، كتل النص) |
-| `tools/resources.py` | تجميع الأجزاء المضغوطة إلى موارد نصية |
-| `tools/arenc.py` | **محرك العربية:** التشكيل، الترتيب البصري، رموز التنسيق، الالتفاف، الحروف المزدوجة |
-| `tools/gfxfont.py` / `tools/buildfont.py` | قراءة الخطوط المتجهية، تحويل خطوط TrueType، حقن الحروف العربية |
-| `tools/pack.py` | إعادة توزيع النصوص وضغط zlib بالحجم المطلوب بالضبط |
-| `tools/build.py` | بناء الأرشيف المعرّب (النصوص + الخط) مع سلّم التنازل |
-| `tools/mt.py`, `translate_all.py`, `translate_short.py` | ترجمة آلية احتياطية (Argos / CTranslate2) |
-| `tools/llm_mt.py`, `llm_shorten.py`, `llm_shorten2.py` | ترجمة وتقصير بنموذج لغوي محلي عبر Ollama |
-| `tools/final_build_head.py`, `final_main.py` | خط الإنتاج الكامل: ربط لكل جدول، فحص الجودة، البناء |
-| `tools/verify_final.py` | فحص: الإنجليزية مطابقة، لا نص متبقٍّ بلغة المضيف، الرموز سليمة |
-| `tools/make_patch.py` | إنشاء حزمة التثبيت الصغيرة من المناطق المعدلة فقط |
-| `tools/selftest.py` | اختبار ذاتي للأدوات على ملف حقيقي (قراءة فقط) |
-| `tools/analysis/` | أدوات تشخيص (مقارنة إصدارات، سعة الجداول، الحروف الناقصة...) |
-| `locale_plugin/` | إضافة لغة ويندوز (C) |
-| `installer/patcher.ps1` | المثبّت/المزيل للمستخدمين |
+| Text entries in the game | 323,916 |
+| Shown in Arabic | **304,533 (≈ 94%)** |
+| Other languages changed | **0** (verified identical, byte for byte) |
+| Installer package size | ≈ 13 MB |
+| In-game test | Menus, settings, dialogue subtitles and missions display in Arabic |
 
-> ملفات اللعبة، والنصوص المترجمة، وحزم التثبيت **غير موجودة في المستودع** — المستودع للأدوات فقط.
+**Not yet covered:**
+- About 4,900 lines of background chatter whose translation does not fit the fixed space of their table. These are shown as a blank line, never an empty one, so scripted conversations keep working.
+- Some names that stay in English by design, such as brands.
+- Text that was never translated in the host language slot.
 
-## الاستخدام (للمطوّر)
+---
 
-المتطلبات: Python 3.11+، `pip install zopfli arabic-reshaper fonttools`، و(اختياريًا) Ollama مع نموذج `aya-expanse:8b`، وArgos Translate للترجمة الاحتياطية.
+## Lessons learned
+
+- The game's file reader requests **exactly** the original compressed size. Even 16 bytes of rounding crashes the game.
+- Some text keys repeat across different tables. English-to-Arabic pairing must be done **per table**.
+- Arabic in this encoding compresses 20–35% worse than the host language, so the real limit is compressed size, not character count.
+- **Shorter is not always safer.** Aggressively shortened variants made subtitles disappear in testing. The release build uses the version confirmed in-game.
+- The set of combined glyphs must stay **fixed between releases**. Every font change must be tested in the game before release.
+
+---
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `tools/arenc.py` | **Arabic engine:** shaping, right-to-left ordering, formatting codes, line wrapping, combined glyphs |
+| `tools/common.py` | Settings (environment variables) and stream helpers |
+| `tools/strtab.py`, `tools/resources.py` | Reading the game's text tables |
+| `tools/gfxfont.py`, `tools/buildfont.py` | Reading vector fonts, converting TrueType outlines, injecting Arabic glyphs |
+| `tools/pack.py` | Re-laying out strings and exact-size compression |
+| `tools/build.py` | Building the Arabic text and font data, with the fallback ladder |
+| `tools/llm_mt.py`, `llm_shorten*.py` | Translation and concise rewrites with a local AI model (Ollama) |
+| `tools/mt.py`, `translate_*.py` | Backup machine translation (Argos / CTranslate2) |
+| `tools/final_main.py`, `final_build_head.py` | Full pipeline: per-table pairing, quality checks, build |
+| `tools/verify_final.py` | Verification: other languages identical, codes intact, counts |
+| `tools/make_patch.py` | Creates the small installer package (changed regions + SHA-256 hashes) |
+| `tools/selftest.py` | Read-only self-test of the tools on a real data file |
+| `tools/analysis/` | Diagnostics (build comparison, table capacity, missing glyphs, …) |
+| `locale_plugin/` | Language plugin (C) |
+| `installer/` | Player installer / uninstaller (PowerShell + .bat) |
+
+---
+
+## For developers
+
+**Requirements:**
+- Windows and Python 3.11+.
+- `pip install zopfli arabic-reshaper fonttools`.
+- Optional: [Ollama](https://ollama.com) with `aya-expanse:8b`.
+- Optional: Argos Translate.
 
 ```powershell
-$env:AGL_WORKSPACE = "D:\agl-work"          # مجلد العمل (extract, tm, build)
-$env:AGL_ORIGINAL  = "D:\agl-work\original\data.rpf"   # نسخة أصلية لا تُعدّل
-python tools\selftest.py $env:AGL_ORIGINAL   # تأكد أن الأدوات تقرأ الملف
-python tools\llm_mt.py                       # ترجمة بالنموذج المحلي (طويلة)
-python tools\final_main.py                   # بناء الأرشيف المعرّب
-python tools\verify_final.py                 # فحص
+$env:AGL_WORKSPACE = "D:\agl-work"                     # working folder
+$env:AGL_ORIGINAL  = "D:\agl-work\original\data.rpf"   # untouched copy of your own game file
+python tools\selftest.py $env:AGL_ORIGINAL             # check the tools can read it
+python tools\llm_mt.py                                 # local AI translation (long)
+python tools\final_main.py                             # build
+python tools\verify_final.py                           # verify
 $env:AGL_PATCHED = "D:\agl-work\build\data.rpf.final"
-python tools\make_patch.py "D:\agl-work\release"   # حزمة التثبيت
+python tools\make_patch.py "D:\agl-work\release"       # installer package
 ```
 
-ثم انسخ `installer\patcher.ps1` إلى `release\data\` مع ملفي `Install_Arabic.bat` و`Uninstall_Arabic.bat`.
+Copy `installer\patcher.ps1` into `release\data\` and the two `.bat` files into `release\`.
 
-## الاستخدام (للاعب)
+## For players
 
-1. أغلق اللعبة.
-2. شغّل `Install_Arabic.bat` والصق مسار مجلد اللعبة.
-3. يفحص المثبّت النسخة، يأخذ نسخة احتياطية، يثبّت ويتحقق.
-4. للإزالة: `Uninstall_Arabic.bat`.
+1. Close the game.
+2. Run `Install_Arabic.bat` and paste your game folder path.
+3. The installer checks the version, makes a backup, installs and verifies.
+4. To remove the translation, run `Uninstall_Arabic.bat`.
 
 ---
 
-## الحالة والقيود
+## Goals
 
-- الأدوات مبنية لإصدار محدد من صيغة الأرشيف (المواقع والأحجام ثابتة في `common.py` و`build.py`).
-- بعض ملفات الأدوات أُعيد بناؤها بعد فقدان مجلد العمل الأصلي؛ تم اختبار القراءة/إعادة التوزيع/الضغط بالحجم الدقيق (`selftest.py`)، أما خط الإنتاج الكامل فيحتاج نسخة أصلية للتجربة.
-- أي تغيير في الخط أو مجموعة الحروف المزدوجة **يجب تجربته داخل اللعبة** قبل النشر.
+- [x] Arabic shaping and right-to-left display in an engine without Arabic support
+- [x] Arabic glyphs injected into the game fonts
+- [x] Exact-size repacking with zero changes to other languages
+- [x] Local AI translation pipeline with quality checks
+- [x] One-click installer with backup and uninstall
+- [ ] Fit the remaining background lines (better compression or smarter shortening)
+- [ ] Human review pass for key story dialogue
+- [ ] Generic configuration so the toolkit can target other titles and engines
+- [ ] Simple graphical installer
 
-## الحقوق
+---
 
-© 2026 صاحب المشروع. جميع الحقوق محفوظة. الفكرة والأدوات ملك صاحب المشروع. لا يتضمن هذا المستودع أي ملفات أو نصوص من أي لعبة.
+## Status and limitations
+
+- Offsets and sizes are set for one specific version of the data file (`common.py`, `build.py`). Other versions need new values.
+- Some tool files were rebuilt after the original workspace was lost. Reading, re-layout and exact-size compression are tested (`selftest.py`). The full pipeline needs an original data file to run end to end.
+- Any change to the font or the combined-glyph set must be tested in the game before release.
+
+## Legal
+
+- This project is an independent, non-commercial fan localization toolkit. It is not affiliated with, endorsed by or connected to any game developer or publisher.
+- No game files, game text, fonts or other copyrighted game material are included or distributed here. All product names belong to their respective owners.
+- Use the tools only with a copy of a game you legally own, and follow the game's terms of use.
+
+© 2026 the project author. All rights reserved. See [LICENSE](LICENSE).
