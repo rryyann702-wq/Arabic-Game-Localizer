@@ -1,0 +1,14 @@
+# game data, builds and translations are never committed
+*.rpf
+*.bin
+*.pkl
+*.final
+*.asi
+extract/
+build/
+backup/
+original/
+release/
+tm/
+__pycache__/
+*.pyc
