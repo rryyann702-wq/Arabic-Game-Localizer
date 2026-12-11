@@ -15,7 +15,7 @@ from translate_all import norm_piece
 from final_build_head import translate_one
 
 TOKS = re.compile(r'~[^~\s]{1,80}~')
-OUT = os.path.join(WS, 'story_korean_arabic.bin')
+OUT = os.environ.get('STORY_OUT', os.path.join(WS, 'story_korean_arabic.bin'))
 
 def tokens_ok(e, a):
     return sorted(TOKS.findall(e)) == sorted(TOKS.findall(a))
@@ -74,7 +74,7 @@ def main():
     open(OUT, 'wb').write(ta)
     rep = {'source_stats': dict(stats), 'build': {k: v for k, v in bst.items() if k != 'overflow'},
            'overflow': bst['overflow'], 'sha256': hashlib.sha256(ta).hexdigest(), 'seconds': round(time.time() - t0)}
-    json.dump(rep, open(os.path.join(WS, 'story_build_report.json'), 'w'), indent=1, default=str)
+    json.dump(rep, open(OUT + '.report.json' if os.environ.get('STORY_OUT') else os.path.join(WS, 'story_build_report.json'), 'w'), indent=1, default=str)
     print(json.dumps(rep, indent=1, default=str), flush=True)
 
 if __name__ == '__main__':

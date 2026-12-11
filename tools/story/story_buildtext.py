@@ -33,9 +33,16 @@ def build_text(translations, log=print):
         #   shorter Arabic (biggest saving first) -> short English label / single space -> space
         steps = [(i, 'ars') for i in sorted((i for i in cand if cand[i][2] is not None),
                                             key=lambda i: len(cand[i][0]) - len(cand[i][2]), reverse=True)]
-        # story pack: whole English line before any blank (English compresses better than Arabic)
-        steps += [(i, 'en') for i in sorted((i for i in cand if cand[i][1] is not None and cand[i][1] != cand[i][0]),
-                                            key=lambda i: len(cand[i][0]) - len(cand[i][1]), reverse=True)]
+        # story pack: per line choose English or blank by bytes saved; a blank must save W times more
+        W = float(os.environ.get('STORY_BLANK_W', '0.5'))
+        pick = []
+        for i in cand:
+            a, e = cand[i][0], cand[i][1]
+            se = len(a) - len(e) if e is not None and e != a else -1
+            ss = (len(a) - 1) * W
+            if se <= 0 and ss <= 0: continue
+            pick.append((max(se, ss), i, 'en' if se >= ss else 'sp'))
+        steps += [(i, m) for _, i, m in sorted(pick, key=lambda t: t[0], reverse=True)]
         steps += [(i, 'fb') for i in sorted(cand, key=lambda i: len(cand[i][0]), reverse=True)]
         steps += [(i, 'sp') for i in sorted(cand, key=lambda i: len(fb(i)), reverse=True) if fb(i) != b' ']
 
