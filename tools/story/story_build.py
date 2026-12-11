@@ -67,7 +67,8 @@ def main():
                 tr[(ri, h)] = (e, e, None); stats['english_pending'] += 1
     print(dict(stats), round(time.time() - t0), flush=True)
     build.resources = lambda n: (kr_arc, KR)
-    ta, bst = build.build_text(tr, log=lambda m: None)
+    import story_buildtext
+    ta, bst = story_buildtext.build_text(tr, log=lambda m: None)
     mode = bst.pop('mode', {})
     assert len(ta) == len(kr_arc)
     open(OUT, 'wb').write(ta)
