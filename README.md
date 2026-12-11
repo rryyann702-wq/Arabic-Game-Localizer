@@ -54,6 +54,8 @@ Measured on the title the toolkit was developed and tested on:
 - Some names that stay in English by design, such as brands.
 - Text that was never translated in the host language slot.
 
+**Second text pack (story and mission dialogue):** the game keeps most story dialogue in a separate pack with its own 13 language archives. If only the main pack is translated, story subtitles show up blank or as `?` because the host slot there is still in the host language, whose glyphs were replaced. `tools/story/` handles this pack: it reuses the main-pack translations (≈ 40,000 lines) and translates the rest (≈ 233,000 sentence pieces) with the local model, then rebuilds the archive in place at exactly the same size.
+
 ---
 
 ## Lessons learned
@@ -83,6 +85,8 @@ Measured on the title the toolkit was developed and tested on:
 | `tools/make_patch.py` | Creates the small installer package (changed regions + SHA-256 hashes) |
 | `tools/selftest.py` | Read-only self-test of the tools on a real data file |
 | `tools/analysis/` | Diagnostics (build comparison, table capacity, missing glyphs, …) |
+| `tools/story/` | Second text pack (story dialogue): build, verify, in-place install with backup and restore, resumable local-model translation, unattended pipeline |
+| `installer/patcher_v2.ps1` | Installer that patches several files and regions, each checked by SHA-256, with uninstall |
 | `locale_plugin/` | Language plugin (C) |
 | `installer/` | Player installer / uninstaller (PowerShell + .bat) |
 
