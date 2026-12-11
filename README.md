@@ -56,6 +56,8 @@ Measured on the title the toolkit was developed and tested on:
 
 **Second text pack (story and mission dialogue):** the game keeps most story dialogue in a separate pack with its own 13 language archives. If only the main pack is translated, story subtitles show up blank or as `?` because the host slot there is still in the host language, whose glyphs were replaced. `tools/story/` handles this pack: it reuses the main-pack translations (≈ 40,000 lines) and translates the rest (≈ 233,000 sentence pieces) with the local model, then rebuilds the archive in place at exactly the same size.
 
+The archive's index is encrypted, so no stream can grow; the 2.2 MB of padding between streams cannot be used. When a table's Arabic does not fit, `story_shorten.py` asks the local model for concise subtitle-style rewrites (about 34% shorter), piece by piece so timing codes like `~sl:0:1.9~` are kept, and `story_mp.py` rebuilds with them on all CPU cores (about 3 minutes instead of 18).
+
 ---
 
 ## Lessons learned

@@ -66,7 +66,7 @@ def log(m):
 
 def ask(lines):
     user = '\n'.join(f'{i + 1}. {l}' for i, l in enumerate(lines))
-    body = {'model': MODEL, 'stream': False, 'format': 'json', 'keep_alive': '10m',
+    body = {'model': MODEL, 'stream': False, 'format': 'json', 'keep_alive': '30m',
             'options': {'temperature': 0.2, 'num_ctx': 4096, 'num_predict': 120 + 70 * len(lines),
                         'repeat_penalty': 1.15},
             'messages': [{'role': 'system', 'content': SYSTEM},
@@ -104,7 +104,7 @@ def ensure_server():
             time.sleep(5)
     return False
 
-def main(batch=20, workers=4):
+def main(batch=20, workers=int(os.environ.get('STORY_WORKERS', '4'))):
     if not ensure_server(): log('ollama server not reachable'); sys.exit(3)
     cache = json.load(open(OUT, encoding='utf8')) if os.path.exists(OUT) else {}
     pieces = pieces_todo()
