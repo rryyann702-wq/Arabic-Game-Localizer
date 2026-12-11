@@ -58,6 +58,8 @@ Measured on the title the toolkit was developed and tested on:
 
 The archive's index is encrypted, so no stream can grow; the 2.2 MB of padding between streams cannot be used. When a table's Arabic does not fit, `story_shorten.py` asks the local model for concise subtitle-style rewrites (about 34% shorter), piece by piece so timing codes like `~sl:0:1.9~` are kept, and `story_mp.py` rebuilds with them on all CPU cores (about 3 minutes instead of 18).
 
+Story pack result: of 253,811 text entries, **234,566 (≈ 92%) are shown in Arabic**, 3,082 stay in English, and about 11,800 lines that still do not fit are shown blank (plus about 4,400 that are empty in the original game).
+
 ---
 
 ## Lessons learned
