@@ -18,7 +18,7 @@ Many games ship without Arabic: there is no Arabic font, the text engine cannot 
 
 It does this **without modifying the game's executable** and **without touching the original languages**. English and every other language stay byte-for-byte identical and remain selectable.
 
-> This repository contains **original tooling only**. It does not include any game files, game text, fonts from any game, or translated game content. To use it you need your own legitimately obtained copy of the game.
+> This repository contains the original Arabic Game Localizer tools and a separate settings-only mod. It does not include any game files, game text, fonts from any game, or translated game content. Use the localization tools only with your own legitimately obtained copy of the game.
 
 ---
 
@@ -145,6 +145,10 @@ Copy `installer\patcher.ps1` into `release\data\` and the two `.bat` files into 
 - Offsets and sizes are set for one specific version of the data file (`common.py`, `build.py`). Other versions need new values.
 - Some tool files were rebuilt after the original workspace was lost. Reading, re-layout and exact-size compression are tested (`selftest.py`). The full pipeline needs an original data file to run end to end.
 - Any change to the font or the combined-glyph set must be tested in the game before release.
+
+## Separate mod
+
+This repository also hosts the separate **Vivid6** graphics-settings mod files: [Vivid6 files](mods/Vivid6/).
 
 ## Legal
 
