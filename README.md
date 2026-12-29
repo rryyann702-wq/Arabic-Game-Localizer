@@ -148,7 +148,7 @@ Copy `installer\patcher.ps1` into `release\data\` and the two `.bat` files into 
 
 ## Separate mod
 
-This repository also hosts the separate **Vivid6** graphics-settings mod files: [Vivid6 files](mods/Vivid6/).
+This repository also hosts the separate **Vivid6** graphics-settings mod page and package: [Vivid6](mods/Vivid6/README.md).
 
 ## Legal
 

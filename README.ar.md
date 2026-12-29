@@ -154,7 +154,7 @@ python tools\make_patch.py "D:\agl-work\release"       # installer package
 
 ## صفحة مود مستقلة
 
-يحتوي هذا المستودع أيضًا على ملفات مود الرسوم **Vivid6** المستقل: [ملفات Vivid6](mods/Vivid6/).
+يحتوي هذا المستودع أيضًا على صفحة وحزمة مود الرسوم **Vivid6** المستقل: [صفحة Vivid6](mods/Vivid6/README.md).
 
 ## الجانب القانوني
 
